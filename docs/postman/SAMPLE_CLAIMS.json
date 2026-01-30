@@ -1,0 +1,133 @@
+{
+  "sample_claims": [
+    {
+      "claim_id": "C001",
+      "description": "Legitimate claim - routine service from trusted provider",
+      "claim": {
+        "claim_amount": 2500,
+        "patient_id": "P001",
+        "provider_id": "PR001",
+        "claim_date": "2024-01-15",
+        "procedure_code": "99213"
+      },
+      "expected_result": {
+        "fraud_probability": 0.15,
+        "is_fraud": 0,
+        "prediction": "Legitimate"
+      },
+      "reason": "Normal amount, established provider, regular patient"
+    },
+    {
+      "claim_id": "C002",
+      "description": "Fraudulent claim - very high amount from suspicious provider",
+      "claim": {
+        "claim_amount": 50000,
+        "patient_id": "P002",
+        "provider_id": "PR999",
+        "claim_date": "2024-01-15",
+        "procedure_code": "99415"
+      },
+      "expected_result": {
+        "fraud_probability": 0.78,
+        "is_fraud": 1,
+        "prediction": "Fraud"
+      },
+      "reason": "Unusually high amount, unknown provider with high fraud rate"
+    },
+    {
+      "claim_id": "C003",
+      "description": "Moderate risk - elevated amount but from known provider",
+      "claim": {
+        "claim_amount": 3500,
+        "patient_id": "P003",
+        "provider_id": "PR003",
+        "claim_date": "2024-01-15",
+        "procedure_code": "99214"
+      },
+      "expected_result": {
+        "fraud_probability": 0.42,
+        "is_fraud": 0,
+        "prediction": "Legitimate"
+      },
+      "reason": "Above average amount but provider is established and reputable"
+    },
+    {
+      "claim_id": "C004",
+      "description": "Legitimate claim - rapid follow-up from same provider",
+      "claim": {
+        "claim_amount": 1500,
+        "patient_id": "P001",
+        "provider_id": "PR001",
+        "claim_date": "2024-01-15",
+        "procedure_code": "99213"
+      },
+      "expected_result": {
+        "fraud_probability": 0.18,
+        "is_fraud": 0,
+        "prediction": "Legitimate"
+      },
+      "reason": "Patient has history with this provider, claim is reasonable"
+    },
+    {
+      "claim_id": "C005",
+      "description": "Borderline case - ambiguous features that model finds uncertain",
+      "claim": {
+        "claim_amount": 8000,
+        "patient_id": "P005",
+        "provider_id": "PR005",
+        "claim_date": "2024-01-15",
+        "procedure_code": "99215"
+      },
+      "expected_result": {
+        "fraud_probability": 0.52,
+        "is_fraud": 1,
+        "prediction": "Fraud"
+      },
+      "reason": "Mixed signals - slightly above average amount with some risk indicators"
+    }
+  ],
+  "test_scenarios": {
+    "scenario_1_legitimate": {
+      "name": "Legitimate Claims",
+      "claims": ["C001", "C004"],
+      "expected_fraud_count": 0,
+      "purpose": "Test model's ability to pass legitimate claims"
+    },
+    "scenario_2_fraud": {
+      "name": "Fraudulent Claims",
+      "claims": ["C002", "C005"],
+      "expected_fraud_count": 2,
+      "purpose": "Test model's fraud detection capability"
+    },
+    "scenario_3_mixed": {
+      "name": "Mixed Portfolio",
+      "claims": ["C001", "C002", "C003", "C004", "C005"],
+      "expected_fraud_count": 2,
+      "expected_legitimate_count": 3,
+      "purpose": "Test realistic portfolio with mix of fraud and legitimate"
+    },
+    "scenario_4_moderate_risk": {
+      "name": "Moderate Risk Cases",
+      "claims": ["C003", "C005"],
+      "expected_fraud_count": 1,
+      "purpose": "Test borderline and moderate risk detection"
+    }
+  },
+  "instructions": {
+    "postman_import": [
+      "1. Open Postman",
+      "2. Click File → Import",
+      "3. Select Postman_Collection.json",
+      "4. Click Import",
+      "5. Run Health Check first",
+      "6. Then run each prediction request"
+    ],
+    "testing_order": [
+      "Step 1: Health Check (verify API running)",
+      "Step 2: Model Info (check model details)",
+      "Step 3: Single predictions C001-C005",
+      "Step 4: Batch prediction (all 5 claims)",
+      "Step 5: Review results"
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "Fraud Detection API",
+    "description": "Complete API test collection for fraud detection system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health & Info",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["localhost"],
+              "path": ["health"]
+            },
+            "description": "Verify API is running and model is loaded"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Model Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/model/info",
+              "host": ["localhost"],
+              "path": ["model", "info"]
+            },
+            "description": "Get model details, metrics, and performance"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Single Predictions",
+      "item": [
+        {
+          "name": "Predict - Legitimate Claim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claim_amount\": 2500,\n  \"patient_id\": \"P001\",\n  \"provider_id\": \"PR001\",\n  \"claim_date\": \"2024-01-15\",\n  \"procedure_code\": \"99213\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/predict",
+              "host": ["localhost"],
+              "path": ["predict"]
+            },
+            "description": "Legitimate claim - routine service\nExpected: fraud_probability ~0.15, is_fraud=0"
+          },
+          "response": []
+        },
+        {
+          "name": "Predict - Suspicious Claim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claim_amount\": 50000,\n  \"patient_id\": \"P002\",\n  \"provider_id\": \"PR999\",\n  \"claim_date\": \"2024-01-15\",\n  \"procedure_code\": \"99415\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/predict",
+              "host": ["localhost"],
+              "path": ["predict"]
+            },
+            "description": "Suspicious claim - high amount, unusual provider\nExpected: fraud_probability ~0.78, is_fraud=1"
+          },
+          "response": []
+        },
+        {
+          "name": "Predict - Edge Case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claim_amount\": 8000,\n  \"patient_id\": \"P005\",\n  \"provider_id\": \"PR005\",\n  \"claim_date\": \"2024-01-15\",\n  \"procedure_code\": \"99215\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/predict",
+              "host": ["localhost"],
+              "path": ["predict"]
+            },
+            "description": "Edge case - ambiguous features\nExpected: fraud_probability ~0.5, borderline decision"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Batch Predictions",
+      "item": [
+        {
+          "name": "Batch Predict",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claims\": [\n    {\n      \"claim_id\": \"C001\",\n      \"claim_amount\": 2500,\n      \"patient_id\": \"P001\",\n      \"provider_id\": \"PR001\",\n      \"claim_date\": \"2024-01-15\"\n    },\n    {\n      \"claim_id\": \"C002\",\n      \"claim_amount\": 50000,\n      \"patient_id\": \"P002\",\n      \"provider_id\": \"PR999\",\n      \"claim_date\": \"2024-01-15\"\n    },\n    {\n      \"claim_id\": \"C003\",\n      \"claim_amount\": 3500,\n      \"patient_id\": \"P003\",\n      \"provider_id\": \"PR003\",\n      \"claim_date\": \"2024-01-15\"\n    },\n    {\n      \"claim_id\": \"C004\",\n      \"claim_amount\": 1500,\n      \"patient_id\": \"P001\",\n      \"provider_id\": \"PR001\",\n      \"claim_date\": \"2024-01-15\"\n    },\n    {\n      \"claim_id\": \"C005\",\n      \"claim_amount\": 8000,\n      \"patient_id\": \"P005\",\n      \"provider_id\": \"PR005\",\n      \"claim_date\": \"2024-01-15\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/predict/batch",
+              "host": ["localhost"],
+              "path": ["predict", "batch"]
+            },
+            "description": "Batch prediction with 5 diverse claims\nExpected: 2 frauds detected, 3 legitimate"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ]
+}

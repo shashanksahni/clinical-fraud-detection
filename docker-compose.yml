@@ -1,0 +1,70 @@
+# Docker Compose configuration for local development
+# This file makes it easy to run the application locally with one command
+
+version: '3.8'
+
+services:
+  # Main API service
+  fraud-detection-api:
+    # Build the Docker image from Dockerfile
+    build:
+      context: .  # Use current directory (where Dockerfile is)
+      dockerfile: Dockerfile
+    
+    # Container name (optional, for easy reference)
+    container_name: fraud-detection-api
+    
+    # Port mapping: host:container
+    # Access API at http://localhost:8000
+    ports:
+      - "8000:8000"
+    
+    # Volume mounts for live code editing
+    # Changes to local files appear inside container immediately
+    volumes:
+      # Mount entire project (except things in .dockerignore)
+      - .:/app
+      # Don't mount Python cache (keep clean)
+      - /app/__pycache__
+      - /app/.pytest_cache
+    
+    # Environment variables
+    environment:
+      # Tell Python to output logs immediately (no buffering)
+      PYTHONUNBUFFERED: "1"
+      # Set Flask/FastAPI mode to development
+      ENV: "development"
+    
+    # Keep container running even if no input
+    stdin_open: true
+    tty: true
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Health check configuration
+    # Docker will check if container is healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    
+    # Resource limits (optional)
+    deploy:
+      resources:
+        limits:
+          # Max CPU usage (1.0 = 1 core)
+          cpus: '1.0'
+          # Max memory usage
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+# Network configuration (optional)
+networks:
+  default:
+    name: fraud-detection-network
+    driver: bridge
